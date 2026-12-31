@@ -1781,14 +1781,6 @@
   <canvas id="sky-canvas" aria-hidden="true"></canvas>
   <div class="grain" aria-hidden="true"></div>
 
-  <!-- Full-screen curtain shown before 12:00 AM Jan 1, 2027 -->
-  <div id="midnight-gate" role="status" aria-live="off">
-    <p class="gate-kicker">Dec 31, 2026 &middot; Locked until midnight</p>
-    <div class="gate-clock" id="gate-clock">--:--:--</div>
-    <p class="gate-note">Wait just a little longer ♡</p>
-    <p class="gate-sub">Opens automatically when the clock strikes 12:00 AM.</p>
-  </div>
-
   <!-- Top Utility Bar -->
   <header class="topbar">
     <div class="countdown-pill" id="countdown-pill" aria-live="off">
@@ -1904,9 +1896,9 @@
       </div>
 
       <div class="intro-content">
-        <p class="intro-kicker">Dec 31, 2026 &middot; Special Delivery</p>
-        <h1 class="intro-title">I wrote you something<br>before <em>midnight</em></h1>
-        <p class="intro-sub">Before the year ends, I wanted to leave something quiet here for you — just a little love, and a few lilies.</p>
+        <p class="intro-kicker">Jan 1, 2027 &middot; Happy New Year</p>
+        <h1 class="intro-title">I wrote you something<br>for the <em>new year</em></h1>
+        <p class="intro-sub">Starting 2027 with something quiet here for you — just a little love, and a few lilies.</p>
 
         <div class="envelope-wrap">
           <button type="button" class="envelope" id="envelope-btn" aria-label="Break the wax seal to open your New Year letter">
@@ -1916,14 +1908,14 @@
             </span>
             <span class="envelope-pocket" aria-hidden="true"></span>
             <span class="envelope-flap" aria-hidden="true"></span>
-            <span class="envelope-stamp" aria-hidden="true">DEC 31 · 26</span>
+            <span class="envelope-stamp" aria-hidden="true">JAN 1 · 27</span>
             <span class="envelope-to" aria-hidden="true">
               <span class="label">To</span>
               <span class="name" id="env-to-name">My Favorite Person</span>
             </span>
             <span class="wax-seal" aria-hidden="true">♥</span>
           </button>
-          <span class="open-hint" id="open-hint">Opens at midnight ♡</span>
+          <span class="open-hint" id="open-hint">Open when you&rsquo;re ready ♡</span>
         </div>
       </div>
     </section>
@@ -1954,7 +1946,7 @@
             <svg viewBox="0 0 100 100" class="lily-sway-alt" xmlns="http://www.w3.org/2000/svg"><use href="#lily-bloom"/></svg>
           </div>
           <div class="letter-meta">
-            <span class="letter-date">New Year&rsquo;s Eve &middot; 2026 &rarr; 2027</span>
+            <span class="letter-date">New Year&rsquo;s Day &middot; 2027</span>
             <button type="button" class="letter-mode-btn" id="typewriter-btn">Read line by line</button>
           </div>
           <h3 class="letter-salutation" id="letter-salutation">My dearest,</h3>
@@ -1989,7 +1981,7 @@
         <div class="finale-card">
           <svg viewBox="0 0 100 100" class="finale-lily" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><use href="#lily-bloom"/></svg>
           <svg viewBox="0 0 100 100" class="finale-lily finale-lily-r" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><use href="#lily-bloom"/></svg>
-          <span class="eyebrow">Before midnight</span>
+          <span class="eyebrow">For our new year</span>
           <h2 class="finale-question" id="finale-title">Will you stay by my side through all of <em>2027</em>?</h2>
           <p class="finale-tease" id="finale-tease">No pressure… okay maybe a tiny bit.</p>
           <div class="finale-arena" id="finale-arena">
@@ -2228,78 +2220,19 @@
 
       $('#typewriter-btn').addEventListener('click', startTypewriter);
 
-      // ================= MIDNIGHT LOCK & LIVE COUNTDOWN TO 2027 =================
-      const UNLOCK_AT = new Date('2027-01-01T00:00:00+08:00').getTime();
+      // ================= OPEN NEW YEAR 2027 STATUS =================
       const params = new URLSearchParams(location.search);
-      const isPreview = params.get('preview') === '1';
-      let isUnlocked = isPreview || Date.now() >= UNLOCK_AT;
-      let celebratedMidnight = false;
+      const isUnlocked = true;
 
       // Hide Personalize button for the recipient unless ?edit=1 is in the URL
       if (params.get('edit') !== '1') {
         $('#edit-btn').style.display = 'none';
       }
 
-      function syncLockUI(diff) {
-        const env = $('#envelope-btn');
-        const hint = $('#open-hint');
-        const seal = env.querySelector('.wax-seal');
-
-        if (diff <= 0 || isPreview) {
-          const justUnlocked = !isUnlocked;
-          isUnlocked = true;
-          document.body.classList.remove('is-gated');
-          env.classList.remove('is-locked');
-          seal.textContent = '♥';
-          hint.textContent = diff <= 0 ? 'It’s midnight — open when you’re ready ♡' : 'Open when you’re ready ♡';
-          if (justUnlocked && !celebratedMidnight && !isPreview) {
-            celebratedMidnight = true;
-            fireworkSalvo(6);
-            showToast('Happy New Year 2027! Your letter is unlocked ♡');
-          }
-          return;
-        }
-
-        isUnlocked = false;
-        document.body.classList.add('is-gated');
-        env.classList.add('is-locked');
-        seal.textContent = '🔒';
-        const totalSec = Math.floor(diff / 1000);
-        const h = Math.floor(totalSec / 3600);
-        const m = Math.floor((totalSec % 3600) / 60);
-        const s = totalSec % 60;
-        const pad = (n) => String(n).padStart(2, '0');
-        const clockStr = h >= 24
-          ? `${Math.floor(h / 24)}d ${pad(h % 24)}:${pad(m)}:${pad(s)}`
-          : `${pad(h)}:${pad(m)}:${pad(s)}`;
-        const gateClock = $('#gate-clock');
-        if (gateClock) gateClock.textContent = clockStr;
-        hint.textContent = `Unlocks at midnight · ${clockStr}`;
-      }
-
-      function updateCountdown() {
-        const diff = UNLOCK_AT - Date.now();
-        const el = $('#countdown-text');
-
-        if (diff <= 0) {
-          el.textContent = 'HAPPY 2027 ✨';
-        } else {
-          const totalSec = Math.floor(diff / 1000);
-          const h = Math.floor(totalSec / 3600);
-          const m = Math.floor((totalSec % 3600) / 60);
-          const s = totalSec % 60;
-          const pad = (n) => String(n).padStart(2, '0');
-          if (h >= 24) {
-            const d = Math.floor(h / 24);
-            el.textContent = `${d}d ${pad(h % 24)}h ${pad(m)}m until 2027`;
-          } else {
-            el.textContent = `${pad(h)}:${pad(m)}:${pad(s)} until 2027`;
-          }
-        }
-        syncLockUI(diff);
-      }
-      updateCountdown();
-      setInterval(updateCountdown, 1000);
+      document.body.classList.remove('is-gated');
+      $('#countdown-text').textContent = 'HAPPY NEW YEAR · 2027 ✨';
+      $('#envelope-btn').classList.remove('is-locked');
+      $('#envelope-btn').querySelector('.wax-seal').textContent = '♥';
 
       // ================= STARFIELD & FIREWORKS CANVAS =================
       const canvas = $('#sky-canvas');
