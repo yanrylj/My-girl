@@ -469,6 +469,66 @@
       transform: translateY(-76px) scale(1.03);
     }
 
+    /* ================= FULL-SCREEN PRE-MIDNIGHT GATE ================= */
+    #midnight-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+      background:
+        radial-gradient(ellipse 75% 50% at 50% 42%, rgba(242, 208, 139, 0.08), transparent 68%),
+        linear-gradient(180deg, #090811 0%, #110d1b 100%);
+    }
+
+    body.is-gated #midnight-gate {
+      display: flex;
+    }
+
+    body.is-gated .topbar,
+    body.is-gated main {
+      display: none;
+    }
+
+    .gate-kicker {
+      font-size: 0.72rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.85;
+      margin: 0 0 18px;
+    }
+
+    .gate-clock {
+      font-family: var(--font-display);
+      font-size: clamp(3.2rem, 13vw, 5.4rem);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      line-height: 1;
+      margin: 0 0 18px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .gate-note {
+      font-family: var(--font-hand);
+      font-size: clamp(1.4rem, 4.5vw, 1.8rem);
+      color: var(--rose);
+      margin: 0 0 8px;
+    }
+
+    .gate-sub {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin: 0;
+      max-width: 30ch;
+      line-height: 1.5;
+    }
+
     .envelope.is-locked {
       cursor: not-allowed;
     }
@@ -1721,6 +1781,14 @@
   <canvas id="sky-canvas" aria-hidden="true"></canvas>
   <div class="grain" aria-hidden="true"></div>
 
+  <!-- Full-screen curtain shown before 12:00 AM Jan 1, 2027 -->
+  <div id="midnight-gate" role="status" aria-live="off">
+    <p class="gate-kicker">Dec 31, 2026 &middot; Locked until midnight</p>
+    <div class="gate-clock" id="gate-clock">--:--:--</div>
+    <p class="gate-note">Wait just a little longer ♡</p>
+    <p class="gate-sub">Opens automatically when the clock strikes 12:00 AM.</p>
+  </div>
+
   <!-- Top Utility Bar -->
   <header class="topbar">
     <div class="countdown-pill" id="countdown-pill" aria-live="off">
@@ -2180,6 +2248,7 @@
         if (diff <= 0 || isPreview) {
           const justUnlocked = !isUnlocked;
           isUnlocked = true;
+          document.body.classList.remove('is-gated');
           env.classList.remove('is-locked');
           seal.textContent = '♥';
           hint.textContent = diff <= 0 ? 'It’s midnight — open when you’re ready ♡' : 'Open when you’re ready ♡';
@@ -2192,6 +2261,7 @@
         }
 
         isUnlocked = false;
+        document.body.classList.add('is-gated');
         env.classList.add('is-locked');
         seal.textContent = '🔒';
         const totalSec = Math.floor(diff / 1000);
@@ -2199,9 +2269,12 @@
         const m = Math.floor((totalSec % 3600) / 60);
         const s = totalSec % 60;
         const pad = (n) => String(n).padStart(2, '0');
-        hint.textContent = h >= 24
-          ? `Unlocks at midnight · ${Math.floor(h / 24)}d ${pad(h % 24)}h ${pad(m)}m`
-          : `Unlocks at midnight · ${pad(h)}:${pad(m)}:${pad(s)}`;
+        const clockStr = h >= 24
+          ? `${Math.floor(h / 24)}d ${pad(h % 24)}:${pad(m)}:${pad(s)}`
+          : `${pad(h)}:${pad(m)}:${pad(s)}`;
+        const gateClock = $('#gate-clock');
+        if (gateClock) gateClock.textContent = clockStr;
+        hint.textContent = `Unlocks at midnight · ${clockStr}`;
       }
 
       function updateCountdown() {
